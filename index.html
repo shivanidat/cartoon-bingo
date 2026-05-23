@@ -1,0 +1,860 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cartoon.co — Movie Bingo</title>
+<link href="https://fonts.googleapis.com/css2?family=Bangers&family=Nunito:wght@700;900&family=DM+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0d0d10;
+    --surface: #16161c;
+    --border: #28283a;
+    --gold: #F5C518;
+    --cream: #FFFDE7;
+    --text: #f0ede8;
+    --muted: #888;
+    --mp: #FFB800;
+    --ms: #CC1B1B;
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Nunito', sans-serif;
+    min-height: 100vh;
+  }
+
+  /* ══ SETUP ══ */
+  #setup {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 40px 24px 60px;
+    position: relative;
+    overflow: hidden;
+  }
+  #setup::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background:
+      radial-gradient(ellipse at 20% 30%, rgba(245,197,24,.06) 0%, transparent 55%),
+      radial-gradient(ellipse at 80% 70%, rgba(204,27,27,.06) 0%, transparent 55%);
+    pointer-events: none;
+  }
+  .setup-inner {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    max-width: 520px;
+    text-align: center;
+  }
+  .s-eyebrow {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 5px;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 16px;
+    display: block;
+  }
+  .s-bingo {
+    font-family: 'Bangers', cursive;
+    font-size: clamp(80px, 22vw, 130px);
+    line-height: .88;
+    color: var(--gold);
+    text-shadow: 5px 5px 0 #000, -3px -3px 0 #000, 3px -3px 0 #000, -3px 3px 0 #000;
+    letter-spacing: 10px;
+    display: block;
+  }
+  .s-sub {
+    font-family: 'Bangers', cursive;
+    font-size: clamp(20px, 5vw, 28px);
+    color: var(--muted);
+    letter-spacing: 5px;
+    margin-bottom: 32px;
+    display: block;
+  }
+  .field-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--muted);
+    text-align: left;
+    margin-bottom: 6px;
+    display: block;
+  }
+  .s-input {
+    width: 100%;
+    background: #1a1a24;
+    border: 2.5px solid var(--border);
+    border-radius: 14px;
+    color: var(--text);
+    font-family: 'Nunito', sans-serif;
+    font-size: clamp(16px, 4vw, 20px);
+    font-weight: 800;
+    padding: 16px 20px;
+    outline: none;
+    text-align: center;
+    transition: border-color .2s;
+    margin-bottom: 14px;
+    -webkit-appearance: none;
+  }
+  .s-input::placeholder { color: var(--muted); }
+  .s-input:focus { border-color: var(--gold); }
+  .s-row2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-bottom: 14px;
+  }
+  .s-row2-field { text-align: left; }
+  .s-num {
+    width: 100%;
+    background: #1a1a24;
+    border: 2.5px solid var(--border);
+    border-radius: 12px;
+    color: var(--text);
+    font-family: 'Nunito', sans-serif;
+    font-size: clamp(15px, 4vw, 18px);
+    font-weight: 800;
+    padding: 14px 16px;
+    outline: none;
+    text-align: center;
+    transition: border-color .2s;
+    -webkit-appearance: none;
+  }
+  .s-num:focus { border-color: var(--gold); }
+  .s-btn {
+    width: 100%;
+    background: var(--gold);
+    border: none;
+    border-radius: 14px;
+    color: #000;
+    font-family: 'Bangers', cursive;
+    font-size: clamp(22px, 5vw, 28px);
+    letter-spacing: 4px;
+    padding: 16px;
+    cursor: pointer;
+    box-shadow: 5px 5px 0 #000;
+    transition: transform .12s, box-shadow .12s;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .s-btn:hover  { transform: translate(-2px,-2px); box-shadow: 7px 7px 0 #000; }
+  .s-btn:active { transform: translate(2px,2px);   box-shadow: 3px 3px 0 #000; }
+  .s-btn:disabled { opacity: .5; pointer-events: none; }
+  .s-hint {
+    margin-top: 24px;
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 3px;
+    color: var(--muted);
+    text-transform: uppercase;
+    margin-bottom: 12px;
+  }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+  .chip {
+    background: #1a1a24;
+    border: 1.5px solid var(--border);
+    border-radius: 99px;
+    padding: 7px 16px;
+    font-size: 13px;
+    font-family: 'DM Mono', monospace;
+    color: var(--muted);
+    cursor: pointer;
+    transition: border-color .15s, color .15s;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .chip:hover, .chip:active { border-color: var(--gold); color: var(--gold); }
+
+  /* ══ LOADING ══ */
+  #loading {
+    display: none;
+    min-height: 100vh;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 20px;
+    padding: 32px;
+    text-align: center;
+  }
+  .l-title  { font-family: 'Bangers', cursive; font-size: clamp(28px,7vw,40px); color: var(--gold); letter-spacing: 4px; }
+  .l-movie  { font-family: 'Bangers', cursive; font-size: clamp(18px,4vw,24px); color: var(--muted); letter-spacing: 3px; }
+  .l-status { font-family: 'DM Mono', monospace; font-size: 12px; color: var(--muted); letter-spacing: 2px; }
+  .dots { display: flex; gap: 10px; }
+  .dot { width: 12px; height: 12px; background: var(--gold); border-radius: 50%; animation: dotBounce 1.2s ease-in-out infinite; }
+  .dot:nth-child(2) { animation-delay: .2s; }
+  .dot:nth-child(3) { animation-delay: .4s; }
+  @keyframes dotBounce { 0%,80%,100%{transform:scale(.5);opacity:.3} 40%{transform:scale(1);opacity:1} }
+
+  /* ══ GAME ══ */
+  #game {
+    display: none;
+    min-height: 100vh;
+    position: relative;
+    overflow-x: hidden;
+  }
+  #game::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background:
+      radial-gradient(circle at 10% 15%, rgba(245,197,24,.05) 0%, transparent 45%),
+      radial-gradient(circle at 90% 80%, rgba(204,27,27,.05) 0%, transparent 45%);
+    pointer-events: none;
+    z-index: 0;
+  }
+  .game-layout {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    min-height: 100vh;
+    max-width: 1280px;
+    margin: 0 auto;
+    padding: 40px 40px 60px;
+    align-items: start;
+  }
+  .col-card { padding-right: 32px; position: sticky; top: 40px; }
+  .col-info  { padding-left: 8px; display: flex; flex-direction: column; gap: 20px; }
+  @media (max-width: 768px) {
+    .game-layout { grid-template-columns: 1fr; padding: 20px 14px 60px; }
+    .col-card { padding-right: 0; position: static; grid-row: 2; }
+    .col-info  { padding-left: 0; gap: 14px; margin-bottom: 20px; grid-row: 1; }
+  }
+
+  /* game header */
+  .g-eyebrow { font-family: 'DM Mono', monospace; font-size: 10px; letter-spacing: 4px; color: var(--muted); text-transform: uppercase; margin-bottom: 6px; }
+  .g-bingo {
+    font-family: 'Bangers', cursive;
+    font-size: clamp(52px, 10vw, 80px);
+    line-height: .9;
+    color: var(--mp);
+    text-shadow: 4px 4px 0 #000, -3px -3px 0 #000, 3px -3px 0 #000, -3px 3px 0 #000;
+    letter-spacing: 6px;
+    display: block;
+    transition: color .5s;
+  }
+  .g-movie-tag {
+    display: inline-block;
+    background: #000;
+    color: var(--mp);
+    font-family: 'Bangers', cursive;
+    font-size: 13px;
+    letter-spacing: 3px;
+    padding: 3px 14px 2px;
+    border-radius: 4px;
+    margin-top: 6px;
+    transition: color .5s;
+  }
+
+  /* card badge */
+  .card-badge { display: flex; align-items: center; gap: 10px; margin: 16px 0; }
+  .card-badge-inner {
+    background: var(--ms);
+    border: 4px solid #000;
+    border-radius: 50px;
+    padding: 6px 22px;
+    font-family: 'Bangers', cursive;
+    font-size: 20px;
+    color: var(--mp);
+    letter-spacing: 3px;
+    text-shadow: 2px 2px 0 rgba(0,0,0,.4);
+    box-shadow: 4px 4px 0 #000;
+    flex: 1;
+    text-align: center;
+    transition: background .5s, color .5s;
+  }
+  .burst { font-size: 22px; animation: pulse 1.5s ease-in-out infinite; }
+  @keyframes pulse { 0%,100%{transform:scale(1)} 50%{transform:scale(1.2)} }
+
+  /* bingo card */
+  .bingo-card {
+    background: var(--cream);
+    border: 5px solid #000;
+    border-radius: 16px;
+    overflow: hidden;
+    box-shadow: 8px 8px 0 #000, 0 0 0 3px var(--ms);
+    width: 100%;
+    transition: box-shadow .5s;
+  }
+  .bingo-letters {
+    display: grid;
+    grid-template-columns: repeat(5,1fr);
+    background: var(--ms);
+    border-bottom: 4px solid #000;
+    transition: background .5s;
+  }
+  .bingo-letter {
+    font-family: 'Bangers', cursive;
+    font-size: clamp(24px,5vw,38px);
+    color: var(--mp);
+    text-align: center;
+    padding: 8px 4px 6px;
+    text-shadow: 3px 3px 0 #000, -2px -2px 0 #000;
+    letter-spacing: 2px;
+    border-right: 3px solid #000;
+    transition: color .5s;
+  }
+  .bingo-letter:last-child { border-right: none; }
+  .bingo-grid { display: grid; grid-template-columns: repeat(5,1fr); }
+  .cell {
+    border-right: 2px solid #000;
+    border-bottom: 2px solid #000;
+    padding: 5px 2px;
+    min-height: clamp(60px,14vw,100px);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    position: relative;
+    transition: background .12s;
+    -webkit-tap-highlight-color: transparent;
+    user-select: none;
+    background: var(--cream);
+  }
+  .cell:nth-child(5n)        { border-right: none; }
+  .cell:nth-last-child(-n+5) { border-bottom: none; }
+  .cell-icon { font-size: clamp(16px,4vw,26px); line-height: 1; }
+  .cell-text { font-size: clamp(6.5px,1.5vw,9px); font-weight: 900; color: #111; line-height: 1.25; margin-top: 3px; text-align: center; text-transform: uppercase; letter-spacing: .2px; }
+  @media (min-width: 769px) {
+    .cell          { min-height: clamp(70px,8vw,110px); }
+    .cell-icon     { font-size: clamp(20px,3vw,30px); }
+    .cell-text     { font-size: clamp(8px,1.1vw,11px); }
+    .bingo-letter  { font-size: clamp(28px,4vw,44px); }
+  }
+  .cell.free { background: var(--ms); cursor: default; transition: background .5s; }
+  .cell.free .cell-text { color: var(--mp); font-family: 'Bangers', cursive; font-size: 13px; letter-spacing: 1px; transition: color .5s; }
+  .cell.free .cell-icon { font-size: clamp(22px,5vw,32px); }
+  .cell.marked { background: #FFD44D; }
+  .cell.marked::after {
+    content: "✖";
+    position: absolute; inset: 0;
+    display: flex; align-items: center; justify-content: center;
+    font-size: clamp(24px,7vw,40px);
+    color: var(--ms); font-weight: 900; opacity: .9; pointer-events: none; transition: color .5s;
+  }
+  .cell.win-cell { background: #FFE066 !important; animation: winPop .4s ease; }
+  .cell.win-cell.marked::after { color: #8B0000; }
+  @keyframes winPop { 0%{transform:scale(1)} 50%{transform:scale(1.07)} 100%{transform:scale(1)} }
+  .card-footer { background: #000; padding: 8px 16px; display: flex; align-items: center; justify-content: space-between; }
+  .footer-brand { font-family: 'Bangers', cursive; color: var(--mp); font-size: 16px; letter-spacing: 3px; transition: color .5s; }
+  .footer-id    { font-family: 'Bangers', cursive; color: rgba(255,255,255,.4); font-size: 12px; letter-spacing: 2px; }
+
+  /* info blocks */
+  .info-block { background: #1a1a24; border: 1.5px solid var(--border); border-radius: 14px; padding: 18px 20px; }
+  .info-label { font-family: 'DM Mono', monospace; font-size: 10px; letter-spacing: 4px; text-transform: uppercase; color: var(--muted); margin-bottom: 8px; }
+  .instructions { font-size: 14px; font-weight: 800; color: var(--text); line-height: 1.7; }
+  .instructions strong { color: var(--mp); transition: color .5s; }
+  .theme-text { font-family: 'DM Mono', monospace; font-size: 12px; color: var(--muted); line-height: 1.6; }
+  .theme-text span { color: var(--mp); transition: color .5s; }
+
+  /* card nav */
+  .card-nav { display: flex; align-items: center; gap: 10px; }
+  .nav-btn {
+    width: 40px; height: 40px;
+    background: #1a1a24;
+    border: 1.5px solid var(--border);
+    border-radius: 8px;
+    color: var(--muted);
+    font-family: 'Bangers', cursive;
+    font-size: 22px;
+    cursor: pointer;
+    transition: border-color .15s, color .15s;
+    flex-shrink: 0;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .nav-btn:hover { border-color: var(--mp); color: var(--mp); }
+  .nav-display { flex: 1; text-align: center; font-family: 'Bangers', cursive; font-size: 20px; color: var(--text); letter-spacing: 2px; }
+
+  /* ctrl buttons */
+  .ctrl-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .ctrl-btn {
+    background: #1a1a24;
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    color: var(--muted);
+    font-family: 'Bangers', cursive;
+    font-size: clamp(14px,3vw,18px);
+    letter-spacing: 2px;
+    padding: 12px 8px;
+    cursor: pointer;
+    transition: border-color .15s, color .15s;
+    -webkit-tap-highlight-color: transparent;
+    text-align: center;
+  }
+  .ctrl-btn:hover { border-color: var(--mp); color: var(--mp); }
+  .ctrl-btn.accent {
+    background: var(--mp); border-color: var(--mp); color: #000;
+    box-shadow: 3px 3px 0 #000;
+    transition: background .5s, border-color .5s, transform .12s, box-shadow .12s;
+  }
+  .ctrl-btn.accent:hover { transform: translate(-1px,-1px); box-shadow: 4px 4px 0 #000; }
+  .ctrl-btn.span2 { grid-column: 1/-1; }
+
+  /* participant badge */
+  .participant-badge {
+    display: inline-block;
+    background: #1a1a24;
+    border: 1.5px solid var(--mp);
+    border-radius: 8px;
+    padding: 8px 16px;
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--mp);
+  }
+
+  /* share panel */
+  .share-link-row { display: flex; align-items: center; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--border); }
+  .share-link-row:last-child { border-bottom: none; }
+  .share-num  { font-family: 'Bangers', cursive; font-size: 20px; color: var(--mp); min-width: 32px; transition: color .5s; }
+  .share-info { flex: 1; min-width: 0; }
+  .share-lbl  { font-size: 10px; color: var(--muted); font-family: 'DM Mono', monospace; margin-bottom: 2px; letter-spacing: 1px; }
+  .share-url  { font-size: 10px; color: var(--text); font-family: 'DM Mono', monospace; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .copy-btn {
+    background: #111;
+    border: 1.5px solid var(--border);
+    border-radius: 6px;
+    color: var(--muted);
+    width: 34px; height: 34px;
+    cursor: pointer; font-size: 14px; flex-shrink: 0;
+    transition: border-color .15s;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .copy-btn:hover { border-color: var(--mp); }
+  .copy-btn.ok { border-color: #4ade80; color: #4ade80; }
+  .copy-all-btn {
+    width: 100%; margin-top: 12px;
+    background: transparent;
+    border: 1.5px solid var(--border);
+    border-radius: 8px;
+    color: var(--muted);
+    font-family: 'Bangers', cursive;
+    font-size: 15px; letter-spacing: 2px; padding: 10px;
+    cursor: pointer;
+    transition: border-color .15s, color .15s;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .copy-all-btn:hover { border-color: var(--mp); color: var(--mp); }
+  @media (max-width: 768px) { .share-list { max-height: 280px; overflow-y: auto; } }
+
+  /* ══ WIN OVERLAY ══ */
+  #winOverlay {
+    display: none; position: fixed; inset: 0;
+    background: rgba(0,0,0,.88); z-index: 999;
+    align-items: center; justify-content: center;
+    flex-direction: column; gap: 16px;
+    text-align: center; padding: 32px;
+  }
+  #winOverlay.show { display: flex; animation: fadeIn .3s ease; }
+  @keyframes fadeIn { from{opacity:0}to{opacity:1} }
+  .win-big {
+    font-family: 'Bangers', cursive;
+    font-size: clamp(80px,22vw,150px);
+    color: var(--mp); line-height: .9;
+    text-shadow: 6px 6px 0 #000; letter-spacing: 8px;
+    animation: winBounce .6s ease; transition: color .5s;
+  }
+  @keyframes winBounce { 0%{transform:scale(.4)} 70%{transform:scale(1.1)} 100%{transform:scale(1)} }
+  .win-sub { font-family: 'Bangers', cursive; font-size: clamp(20px,5vw,28px); color: var(--text); letter-spacing: 3px; }
+  .win-close {
+    background: var(--mp); border: none; border-radius: 10px;
+    color: #000; font-family: 'Bangers', cursive;
+    font-size: 22px; letter-spacing: 3px; padding: 12px 36px;
+    cursor: pointer; box-shadow: 4px 4px 0 #000; margin-top: 8px;
+    transition: background .5s; -webkit-tap-highlight-color: transparent;
+  }
+
+  /* ══ ERROR TOAST ══ */
+  #errToast {
+    position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%);
+    background: #9b1c1c; color: #fff;
+    font-family: 'DM Mono', monospace; font-size: 13px;
+    padding: 12px 24px; border-radius: 10px;
+    box-shadow: 0 4px 20px rgba(0,0,0,.5);
+    display: none; z-index: 1001; text-align: center;
+    max-width: min(90vw,400px); white-space: pre-line; line-height: 1.5;
+  }
+  #errToast.show { display: block; animation: slideUp .3s ease; }
+  @keyframes slideUp { from{transform:translateX(-50%) translateY(16px);opacity:0}to{transform:translateX(-50%) translateY(0);opacity:1} }
+</style>
+</head>
+<body>
+
+<!-- ══ SETUP ══ -->
+<div id="setup">
+  <div class="setup-inner">
+    <span class="s-eyebrow">🎬 cartoon.co presents</span>
+    <span class="s-bingo">BINGO!</span>
+    <span class="s-sub">for any movie</span>
+
+    <label class="field-label">Movie name</label>
+    <input class="s-input" id="movieInput" type="text"
+      placeholder="Enter any movie name..." autocomplete="off" spellcheck="false">
+
+    <div class="s-row2">
+      <div class="s-row2-field">
+        <label class="field-label">👥 Number of players</label>
+        <input class="s-num" id="numPlayers" type="number" min="1" max="100" value="10">
+      </div>
+      <div class="s-row2-field">
+        <label class="field-label">🔢 Starting card #</label>
+        <input class="s-num" id="startCard" type="number" min="1" max="500" value="1">
+      </div>
+    </div>
+
+    <button class="s-btn" id="genBtn" onclick="startGenerate()">
+      🎬 GENERATE BINGO CARDS
+    </button>
+
+    <p class="s-hint">Try one of these</p>
+    <div class="chips">
+      <span class="chip" onclick="pick(this)">Klaus</span>
+      <span class="chip" onclick="pick(this)">Spirited Away</span>
+      <span class="chip" onclick="pick(this)">The Lion King</span>
+      <span class="chip" onclick="pick(this)">Moana</span>
+      <span class="chip" onclick="pick(this)">Up</span>
+      <span class="chip" onclick="pick(this)">Coco</span>
+      <span class="chip" onclick="pick(this)">Inside Out</span>
+      <span class="chip" onclick="pick(this)">Encanto</span>
+      <span class="chip" onclick="pick(this)">Frozen</span>
+      <span class="chip" onclick="pick(this)">Ratatouille</span>
+    </div>
+  </div>
+</div>
+
+<!-- ══ LOADING ══ -->
+<div id="loading">
+  <p class="l-title">BUILDING YOUR BINGO</p>
+  <p class="l-movie" id="lMovie"></p>
+  <div class="dots"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div>
+  <p class="l-status" id="lStatus">Asking Claude about this movie...</p>
+</div>
+
+<!-- ══ GAME ══ -->
+<div id="game">
+  <div class="game-layout">
+
+    <!-- LEFT: card -->
+    <div class="col-card">
+      <div class="card-badge">
+        <span class="burst" id="burstL">⭐</span>
+        <div class="card-badge-inner" id="cardBadge">YOUR CARD — #1</div>
+        <span class="burst" id="burstR">⭐</span>
+      </div>
+      <div class="bingo-card">
+        <div class="bingo-letters">
+          <div class="bingo-letter">B</div>
+          <div class="bingo-letter">I</div>
+          <div class="bingo-letter">N</div>
+          <div class="bingo-letter">G</div>
+          <div class="bingo-letter">O</div>
+        </div>
+        <div class="bingo-grid" id="bingoGrid"></div>
+        <div class="card-footer">
+          <span class="footer-brand">Cartoon.co</span>
+          <span class="footer-id" id="footerId">CARD #1 OF 10</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- RIGHT: info -->
+    <div class="col-info">
+
+      <div>
+        <p class="g-eyebrow">🎬 cartoon.co presents</p>
+        <span class="g-bingo">BINGO!</span>
+        <span class="g-movie-tag" id="movieTag">⭐ MOVIE ⭐</span>
+      </div>
+
+      <!-- participant badge — shown only via shared link -->
+      <div id="participantBadge" style="display:none">
+        <span class="participant-badge">🎟 your personal card — enjoy the show!</span>
+      </div>
+
+      <div class="info-block">
+        <p class="info-label">How to play</p>
+        <p class="instructions">
+          👆 <strong>Tap a square</strong> when you spot it in the movie!<br>
+          Get <strong>5 in a row</strong> (any direction) and shout <strong>BINGO!</strong><br>
+          🎯 Your progress is <strong>saved automatically</strong>.
+        </p>
+      </div>
+
+      <div class="info-block">
+        <p class="info-label">About this card</p>
+        <p class="theme-text" id="themeText"><span>—</span></p>
+      </div>
+
+      <!-- switch card — host only -->
+      <div class="info-block" id="switchBlock">
+        <p class="info-label">Switch card</p>
+        <div class="card-nav">
+          <button class="nav-btn" onclick="prevCard()">‹</button>
+          <div class="nav-display" id="navDisplay">CARD 1 OF 10</div>
+          <button class="nav-btn" onclick="nextCard()">›</button>
+        </div>
+      </div>
+
+      <!-- controls — host only -->
+      <div class="ctrl-grid" id="hostControls">
+        <button class="ctrl-btn" onclick="resetCard()">🔄 Reset Card</button>
+        <button class="ctrl-btn" onclick="toggleShare()">📤 Share Links</button>
+        <button class="ctrl-btn accent span2" onclick="goHome()">🎬 New Movie</button>
+      </div>
+
+      <!-- participant only -->
+      <div id="participantControls" style="display:none">
+        <button class="ctrl-btn" style="width:100%" onclick="resetCard()">🔄 Reset My Card</button>
+      </div>
+
+      <!-- share panel — host only -->
+      <div class="info-block" id="sharePanel" style="display:none">
+        <p class="info-label">Unique links — one per player</p>
+        <div class="share-list" id="shareList"></div>
+        <button class="copy-all-btn" id="copyAllBtn" onclick="copyAll()">📋 Copy All Links As Text</button>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- WIN -->
+<div id="winOverlay">
+  <div class="win-big">BINGO!</div>
+  <div class="win-sub">YOU GOT 5 IN A ROW! 🎉</div>
+  <button class="win-close" onclick="document.getElementById('winOverlay').classList.remove('show')">KEEP PLAYING</button>
+</div>
+
+<div id="errToast"></div>
+
+<script>
+// ══════════════════════════════════════════════════════════════
+// CARTOON.CO BINGO — STANDALONE VERSION
+// ══════════════════════════════════════════════════════════════
+// 👇 PASTE YOUR ANTHROPIC API KEY HERE
+const ANTHROPIC_API_KEY = 'YOUR_API_KEY_HERE';
+// Get your key at: https://console.anthropic.com → API Keys
+// Tip: set a monthly spend limit on your key for safety
+// ══════════════════════════════════════════════════════════════
+
+// ── STATE ──────────────────────────────────────────────────────
+let GD=null, cur=1, TOTAL=10, START=1, winDone=false;
+let PARTICIPANT_MODE=false, LOCKED_CARD=null;
+
+// ── INIT ───────────────────────────────────────────────────────
+(function init(){
+  const p=new URLSearchParams(window.location.search);
+  const mv=p.get('movie'), cn=parseInt(p.get('card'))||null;
+
+  // Participant mode: URL has both movie + card number
+  if(mv && cn){
+    PARTICIPANT_MODE=true; LOCKED_CARD=cn;
+    // Look for any cached game data for this movie
+    for(let i=0;i<localStorage.length;i++){
+      const k=localStorage.key(i);
+      if(k && k.startsWith('bgd_'+decodeURIComponent(mv).toLowerCase()+'_')){
+        const s=tryLoad(k);
+        if(s){ GD=s; TOTAL=GD.total||10; START=GD.startCard||1; applyPalette(GD.palette); setParticipantUI(); show('game'); renderGame(cn); return; }
+      }
+    }
+    // Not cached — load silently
+    document.getElementById('lMovie').textContent='⭐ '+decodeURIComponent(mv).toUpperCase()+' ⭐';
+    document.getElementById('lStatus').textContent='Loading your card...';
+    show('loading');
+    callClaude(decodeURIComponent(mv)).then(data=>{
+      GD=data; GD.movie=decodeURIComponent(mv); GD.total=200; GD.startCard=1;
+      TOTAL=200; START=1;
+      trySave('bgd_'+GD.movie.toLowerCase()+'_200_1', GD);
+      applyPalette(GD.palette); setParticipantUI(); show('game'); renderGame(cn);
+    }).catch(e=>{ show('setup'); showErr('Could not load: '+e.message); });
+    return;
+  }
+
+  // Host: prefill if movie in URL
+  if(mv) document.getElementById('movieInput').value=decodeURIComponent(mv);
+  show('setup');
+})();
+
+function setParticipantUI(){
+  document.getElementById('switchBlock').style.display='none';
+  document.getElementById('hostControls').style.display='none';
+  document.getElementById('sharePanel').style.display='none';
+  document.getElementById('participantBadge').style.display='block';
+  document.getElementById('participantControls').style.display='block';
+}
+
+// ── UTILS ──────────────────────────────────────────────────────
+function show(id){ ['setup','loading','game'].forEach(s=>{ document.getElementById(s).style.display=s===id?(s==='game'?'block':'flex'):'none'; }); }
+function tryLoad(k){ try{const v=localStorage.getItem(k);return v?JSON.parse(v):null;}catch{return null;} }
+function trySave(k,v){ try{localStorage.setItem(k,JSON.stringify(v));}catch{} }
+function showErr(msg){ const el=document.getElementById('errToast');el.textContent=msg;el.classList.add('show');setTimeout(()=>el.classList.remove('show'),6000); }
+function pick(el){ document.getElementById('movieInput').value=el.textContent; }
+
+// ── GENERATE ───────────────────────────────────────────────────
+async function startGenerate(){
+  const movie=document.getElementById('movieInput').value.trim();
+  const np=Math.max(1,Math.min(100,parseInt(document.getElementById('numPlayers').value)||10));
+  const sc=Math.max(1,parseInt(document.getElementById('startCard').value)||1);
+  if(!movie){showErr('Please enter a movie name!');return;}
+  TOTAL=np; START=sc;
+  const ck='bgd_'+movie.toLowerCase()+'_'+np+'_'+sc;
+  const cached=tryLoad(ck);
+  if(cached){GD=cached;TOTAL=GD.total||np;START=GD.startCard||sc;applyPalette(GD.palette);show('game');renderGame(sc);return;}
+  document.getElementById('lMovie').textContent='⭐ '+movie.toUpperCase()+' ⭐';
+  document.getElementById('lStatus').textContent='Asking Claude about this movie...';
+  show('loading');
+  document.getElementById('genBtn').disabled=true;
+  try{
+    GD=await callClaude(movie);
+    GD.movie=movie; GD.total=np; GD.startCard=sc;
+    trySave(ck,GD); applyPalette(GD.palette); show('game'); renderGame(sc);
+  }catch(e){show('setup');showErr('Generation failed: '+e.message);console.error(e);}
+  document.getElementById('genBtn').disabled=false;
+}
+
+// ── CLAUDE API ─────────────────────────────────────────────────
+async function callClaude(movie){
+  document.getElementById('lStatus').textContent='Generating movie moments...';
+  if(!ANTHROPIC_API_KEY || ANTHROPIC_API_KEY === 'YOUR_API_KEY_HERE'){
+    throw new Error('No API key set. Open the HTML file in a text editor and replace YOUR_API_KEY_HERE with your Anthropic API key.');
+  }
+  const res=await fetch('https://api.anthropic.com/v1/messages',{
+    method:'POST', headers:{
+      'Content-Type':'application/json',
+      'x-api-key': ANTHROPIC_API_KEY,
+      'anthropic-version': '2023-06-01'
+    },
+    body:JSON.stringify({
+      model:'claude-sonnet-4-20250514', max_tokens:1000,
+      system:`You are a movie bingo card generator. Return ONLY valid JSON, no markdown, no explanation.
+Generate exactly 38 unique bingo items — specific, observable moments/scenes from this movie. Mix common and rare. Text max 5 words ALL CAPS.
+Return: {"items":[{"icon":"🎅","text":"SANTA DELIVERS GIFTS"},...38 total],"freeIcon":"⭐","freeText":"FREE","palette":{"primary":"#FFB800","secondary":"#CC1B1B","burst":"⭐"},"themeDesc":"One sentence about this bingo card and the movie."}
+palette.primary = BINGO letter color and accents. palette.secondary = BINGO row background and free cell. Choose colors matching the movie's visual mood.`,
+      messages:[{role:'user',content:'Movie: '+movie}]
+    })
+  });
+  if(!res.ok){const e=await res.json().catch(()=>({}));throw new Error(e.error?.message||'HTTP '+res.status);}
+  const data=await res.json();
+  const txt=(data.content||[]).filter(b=>b.type==='text').map(b=>b.text).join('');
+  const parsed=JSON.parse(txt.replace(/```json|```/g,'').trim());
+  if(!parsed.items||parsed.items.length<24)throw new Error('Not enough items generated');
+  return parsed;
+}
+
+// ── PALETTE ────────────────────────────────────────────────────
+function applyPalette(p){
+  const r=document.documentElement;
+  r.style.setProperty('--mp',p?.primary||'#FFB800');
+  r.style.setProperty('--ms',p?.secondary||'#CC1B1B');
+}
+
+// ── CARD GEN ───────────────────────────────────────────────────
+function seededRng(seed){let s=seed;return()=>{s=(s*16807)%2147483647;return(s-1)/2147483646;};}
+function seededShuffle(arr,seed){
+  const rng=seededRng(seed*9999+1337),a=[...arr];
+  for(let i=a.length-1;i>0;i--){const j=Math.floor(rng()*(i+1));[a[i],a[j]]=[a[j],a[i]];}
+  return a;
+}
+function makeCard(n){
+  const FREE={icon:GD.freeIcon||'⭐',text:GD.freeText||'FREE',free:true};
+  const sh=seededShuffle(GD.items,n),p=sh.slice(0,24);
+  return [...p.slice(0,12),FREE,...p.slice(12)];
+}
+
+// ── WIN ────────────────────────────────────────────────────────
+const WINS=[[0,1,2,3,4],[5,6,7,8,9],[10,11,12,13,14],[15,16,17,18,19],[20,21,22,23,24],[0,5,10,15,20],[1,6,11,16,21],[2,7,12,17,22],[3,8,13,18,23],[4,9,14,19,24],[0,6,12,18,24],[4,8,12,16,20]];
+function checkWin(m){for(const l of WINS)if(l.every(i=>m.has(i)))return l;return null;}
+
+// ── STORAGE ────────────────────────────────────────────────────
+function mKey(n){return'bgm_'+(GD?.movie||'').toLowerCase()+'_'+n;}
+function loadMarked(n){const v=tryLoad(mKey(n));return v?new Set(v):new Set([12]);}
+function saveMarked(n,m){trySave(mKey(n),[...m]);}
+
+// ── RENDER ─────────────────────────────────────────────────────
+function renderGame(n){
+  if(PARTICIPANT_MODE&&LOCKED_CARD) n=LOCKED_CARD;
+  cur=Math.max(START,Math.min(START+TOTAL-1,n)); winDone=false;
+  const mv=GD.movie,burst=GD.palette?.burst||'⭐',last=START+TOTAL-1;
+  document.getElementById('movieTag').textContent='⭐ '+mv.toUpperCase()+' ⭐';
+  document.getElementById('cardBadge').textContent='YOUR CARD — #'+cur;
+  document.getElementById('burstL').textContent=burst;
+  document.getElementById('burstR').textContent=burst;
+  document.getElementById('footerId').textContent='CARD #'+cur+' OF '+last;
+  document.getElementById('themeText').innerHTML='<span>'+(GD.themeDesc||'')+'</span>';
+  document.title='Cartoon.co • '+mv+' Bingo #'+cur;
+  if(!PARTICIPANT_MODE) document.getElementById('navDisplay').textContent='CARD '+cur+' OF '+last;
+  renderGrid(cur);
+  if(!PARTICIPANT_MODE) buildShareLinks();
+}
+
+function renderGrid(n){
+  const cells=makeCard(n),marked=loadMarked(n),grid=document.getElementById('bingoGrid');
+  grid.innerHTML=''; const els=[];
+  cells.forEach((item,idx)=>{
+    const div=document.createElement('div');
+    div.className='cell'+(item.free?' free':'')+(marked.has(idx)?' marked':'');
+    div.innerHTML=`<span class="cell-icon">${item.icon}</span><span class="cell-text">${item.text}</span>`;
+    if(!item.free){
+      div.addEventListener('click',()=>{
+        if(marked.has(idx))marked.delete(idx);else marked.add(idx);
+        saveMarked(n,marked); div.classList.toggle('marked');
+        els.forEach(c=>c.classList.remove('win-cell'));
+        const wl=checkWin(marked);
+        if(wl){wl.forEach(i=>els[i].classList.add('win-cell'));if(!winDone){winDone=true;setTimeout(()=>document.getElementById('winOverlay').classList.add('show'),300);}}
+        else winDone=false;
+      });
+    }
+    grid.appendChild(div); els.push(div);
+  });
+  const wl=checkWin(marked);if(wl)wl.forEach(i=>els[i].classList.add('win-cell'));
+}
+
+// ── NAV ────────────────────────────────────────────────────────
+function prevCard(){if(!PARTICIPANT_MODE)renderGame(cur>START?cur-1:START+TOTAL-1);}
+function nextCard(){if(!PARTICIPANT_MODE)renderGame(cur<START+TOTAL-1?cur+1:START);}
+function resetCard(){if(!confirm('Reset card #'+cur+'?'))return;try{localStorage.removeItem(mKey(cur))}catch{}renderGrid(cur);}
+
+// ── SHARE ──────────────────────────────────────────────────────
+function buildShareLinks(){
+  const base=window.location.href.split('?')[0],slug=encodeURIComponent((GD?.movie||'').toLowerCase());
+  const list=document.getElementById('shareList');list.innerHTML='';
+  for(let i=START;i<START+TOTAL;i++){
+    const url=base+'?movie='+slug+'&card='+i;
+    const row=document.createElement('div');row.className='share-link-row';
+    row.innerHTML=`<div class="share-num">#${i}</div><div class="share-info"><div class="share-lbl">Player ${i-START+1} — unique card</div><div class="share-url" id="su${i}">${url}</div></div><button class="copy-btn" id="cb${i}" onclick="copyOne(${i})">📋</button>`;
+    list.appendChild(row);
+  }
+}
+function toggleShare(){if(PARTICIPANT_MODE)return;const p=document.getElementById('sharePanel');p.style.display=p.style.display==='none'?'block':'none';}
+function copyOne(n){
+  navigator.clipboard.writeText(document.getElementById('su'+n).textContent).then(()=>{
+    const b=document.getElementById('cb'+n);b.textContent='✅';b.classList.add('ok');
+    setTimeout(()=>{b.textContent='📋';b.classList.remove('ok')},1800);
+  });
+}
+function copyAll(){
+  const base=window.location.href.split('?')[0],slug=encodeURIComponent((GD?.movie||'').toLowerCase());
+  let txt='🎬 '+GD.movie.toUpperCase()+' — BINGO CARDS (cartoon.co)\n'+'─'.repeat(48)+'\n';
+  for(let i=START;i<START+TOTAL;i++)txt+='Player '+(i-START+1)+' (Card #'+i+'): '+base+'?movie='+slug+'&card='+i+'\n';
+  navigator.clipboard.writeText(txt).then(()=>{
+    const b=document.getElementById('copyAllBtn'),orig=b.textContent;
+    b.textContent='✅ COPIED ALL '+TOTAL+' LINKS!';
+    setTimeout(()=>b.textContent=orig,2500);
+  });
+}
+
+// ── HOME ───────────────────────────────────────────────────────
+function goHome(){GD=null;document.getElementById('movieInput').value='';applyPalette(null);show('setup');}
+document.getElementById('movieInput').addEventListener('keydown',e=>{if(e.key==='Enter')startGenerate();});
+</script>
+</body>
+</html>
